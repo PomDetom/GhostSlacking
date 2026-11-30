@@ -7,6 +7,7 @@ internal static class Win32NativeMethods
     internal const uint GA_ROOT = 2;
     internal const int GWL_STYLE = -16;
     internal const int GWL_EXSTYLE = -20;
+    internal const nint WS_VISIBLE = 0x10000000;
     internal const nint WS_CAPTION = 0x00C00000;
     internal const nint WS_THICKFRAME = 0x00040000;
     internal const nint WS_MINIMIZEBOX = 0x00020000;
@@ -57,6 +58,7 @@ internal static class Win32NativeMethods
     internal const uint SWP_NOACTIVATE = 0x0010;
     internal const uint SWP_FRAMECHANGED = 0x0020;
     internal const uint SWP_SHOWWINDOW = 0x0040;
+    internal const uint SWP_NOOWNERZORDER = 0x0200;
     internal const int VK_MENU = 0x12;
     internal const uint MOD_ALT = 0x0001;
     internal const uint MOD_CONTROL = 0x0002;
@@ -67,8 +69,10 @@ internal static class Win32NativeMethods
     internal const int ENUM_CURRENT_SETTINGS = -1;
     internal const uint DWMWA_SYSTEMBACKDROP_TYPE = 38;
     internal const uint DWMWA_NCRENDERING_POLICY = 2;
+    internal const uint DWMWA_TRANSITIONS_FORCEDISABLED = 3;
     internal const uint DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     internal const uint DWMWA_BORDER_COLOR = 34;
+    internal const uint DWMWA_CAPTION_COLOR = 35;
     internal const int DWMNCRP_USEWINDOWSTYLE = 0;
     internal const int DWMNCRP_DISABLED = 1;
     internal const int DWM_WINDOW_CORNER_DONOTROUND = 1;

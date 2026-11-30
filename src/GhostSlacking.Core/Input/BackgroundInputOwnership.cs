@@ -97,7 +97,8 @@ public sealed class BackgroundInputOwnership
     {
         lock (_gate)
         {
-            if (move) return _active && _consumedButtons.Count != 0 ? BackgroundInputRoute.Deliver : BackgroundInputRoute.Foreground;
+            if (move) return _active
+                ? BackgroundInputRoute.Deliver : BackgroundInputRoute.Foreground;
             if (button is { } held && _foregroundButtons.Contains(held))
             {
                 if (!up) return BackgroundInputRoute.Consume;

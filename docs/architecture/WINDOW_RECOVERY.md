@@ -8,6 +8,8 @@
 
 主进程和 Watchdog 恢复前均核对 HWND、PID 与进程启动身份。窗口标题不用于身份判断；目标关闭或句柄被复用后不得向新窗口重放恢复。恢复资料不包含窗口内容，Watchdog 清单只存内存，不持久化旧 HWND。
 
+实验独占输入可为指定同线程菜单临时登记辅助快照，选择对象仍只有根目标。新菜单保持隐藏，完整捕获并加入现有恢复清单后才设置 region、非激活显示；捕获失败不修改菜单。辅助快照沿用 schema 2 和同一身份校验。正常结束先取消菜单，隐藏后仅还原原始 region 并移除资料，不为恢复 region 再显示缓存菜单；已销毁或身份失配的窗口只移除资料。取消尚未完成时保留恢复资料，显式 Restore All 或独立 Watchdog 仍可按完整快照恢复。
+
 ## 状态转换
 
 状态定义以 [状态定义](../../src/GhostSlacking.Core/Coordination/GhostState.cs) 和 [协调器](../../src/GhostSlacking.Core/Coordination/GhostCoordinator.cs) 为准：
@@ -29,7 +31,7 @@
 
 临时工具窗口样式会改变 placement 坐标约定；Platform 将运行期读取的位置换算回原始样式约定，保留无位置的 (-1,-1) 哨兵。保持最大化/最小化 placement 时则反向转换到当前样式约定，避免顶部/左侧任务栏导致坐标偏移。依据 Windows 的 [WINDOWPLACEMENT 坐标约定](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-windowplacement)。实际单屏缩放和混合 DPI 验收边界见[质量边界](../quality/KNOWN_LIMITATIONS.md)。
 
-Restore 恢复 region、style/ex-style、DWM 属性、TopMost、placement 和原始可见性。异步恢复要求连续三次观测匹配，最多纠正十次以容纳浏览器延迟漂移；失败保留恢复资料。同步 Restore All 逐项返回成功、失败或跳过结果。
+Restore 恢复 region、style/ex-style、DWM 属性、TopMost、placement 和原始可见性。写回普通样式时保留目标当下的 `WS_VISIBLE` 位，由后续 placement 和显隐调用恢复原始可见性。提前写回该位会让隐藏窗口跳过显示通知，导致浏览器等目标的外框已经可见，页面内容仍然空白。异步恢复要求连续三次观测匹配，最多纠正十次以容纳浏览器延迟漂移；失败保留恢复资料。同步 Restore All 逐项返回成功、失败或跳过结果。
 
 最大化恢复由 Windows 按当前工作区及 DPI 决定外框，不能强制重放旧缩放的像素矩形。Platform 在身份验证后检查原生最大化状态、目标显示器及工作区覆盖，允许的外扩只取窗口/显示器 DPI 对应的系统缩放边框；原始工具窗口也允许其显示器全区域。合法的新几何先登记并同步清单，再由异步/同步恢复使用同一基准完成三次稳定观测、清除恢复资料和菜单状态。普通窗口仍要求精确矩形，错误显示器、未最大化或异常外框不能仅因可见而算成功。Watchdog 的原生恢复共用此最大化验证，schema 不变。日志区分 RestoreApplied（已执行）与 RestoreVerified（稳定验证完成）。
 
